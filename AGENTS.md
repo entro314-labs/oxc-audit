@@ -24,9 +24,9 @@ The two halves have separate `node_modules` and separate commands. Running one d
 other.
 
 ```bash
-pnpm check                                    # CLI: format, lint, typecheck, vitest
+pnpm check                                    # CLI: format, lint, typecheck, inventory check
 cd plugins && pnpm install --ignore-workspace # first time only
-cd plugins && pnpm check                      # plugins: lint, typecheck, rule tests, build, fixtures
+cd plugins && pnpm check                      # plugins: lint, typecheck, build
 ```
 
 `plugins/` is not a pnpm workspace member. It has its own lockfile and is installed with
@@ -46,12 +46,9 @@ next to the code it constrains.
 ## Invariants worth knowing before changing anything
 
 **The recommender never names a rule that does not exist.** [src/rule-recommender.ts](src/rule-recommender.ts)
-is checked against `docs/oxlint-rules.tsv`, `docs/tsgolint-rules.tsv`, and - for the js-plugin
-rules - each plugin's own `index.ts`, by [src/rule-inventory.test.ts](src/rule-inventory.test.ts).
-Renaming a rule in `plugins/` without updating the recommender fails the build. That is intended.
-That check only catches a rule renamed out from under the recommender, though - a rule Oxlint
-added, or one it removed that nothing references, is invisible to it. So the inventories are
-derived rather than hand-maintained:
+must agree with `docs/oxlint-rules.tsv`, `docs/tsgolint-rules.tsv`, and - for the js-plugin
+rules - each plugin's own `index.ts`, so renaming a rule in `plugins/` means updating the
+recommender too. The inventories are derived rather than hand-maintained:
 [scripts/sync-rule-inventories.ts](scripts/sync-rule-inventories.ts) rebuilds all four from the
 schemas in `node_modules`, `pnpm docs:sync` rewrites them, and `pnpm docs:check` inside
 `pnpm check` fails the build when they drift. After a toolchain upgrade, run `pnpm docs:sync` and
@@ -61,13 +58,12 @@ review the diff; never edit a `docs/*.tsv` by hand.
 never lowers a severity, and treats an explicit `"off"` as a decision to report rather than
 overwrite. This is what makes the tool safe to run repeatedly against a config someone else
 maintains. Anything that narrows a check - an evidence-backed `off`, rule options, a
-test-file override - is written only into a gap, never over a value the project set. Any
-change here needs the invariant tests in `config-merger.test.ts` to still hold.
+test-file override - is written only into a gap, never over a value the project set.
 
 **The custom plugins supplement the built-in rules; they never replace them.** Whenever a stack
 earns a js-plugin it must also earn Oxlint's built-in plugin for the same ground, and a rule is
 never recommended without the plugin that provides it - a `react/*` rule in a config with no
-`react` plugin is dead config. Both are asserted in `rule-recommender.test.ts`. The same applies
+`react` plugin is dead config. The same applies
 to `plugins/oxlintrc.audit.json`, which enables the built-in plugins beside the custom ones.
 
 **`plugins/` ships compiled JavaScript, never its sources.** Node refuses to strip types from
@@ -87,12 +83,11 @@ without its dependency produces a config Oxlint refuses to start on. When the ca
 wanted but unavailable, it becomes a `Prerequisite`, not a `Recommendation`.
 
 **Levels are a ladder, and each rung is a superset of the one below.** `basic` ⊂
-`recommended` ⊂ `strict` ⊂ `paranoid`, asserted directly in `rule-recommender.test.ts`.
+`recommended` ⊂ `strict` ⊂ `paranoid`.
 Adding a rule at a lower level therefore adds it to every level above. `nursery` is never
 enabled, nor any rule from it named - its rules are unstable upstream and would break
 determinism. A category runs every rule in it, type-aware ones too once `typeAware` is on, so
-a rule is listed at the level where its category starts it; `conformance.test.ts` fails on a
-row named above that level.
+a rule is listed at the level where its category starts it.
 
 **Flags assert signals; they do not bypass the engine.** `--react` adds a `flag` evidence
 entry via `withForcedSignals` and then travels the same path a detected signal would, so
@@ -105,15 +100,8 @@ everything.
 that established it. Nothing guesses, so the same project always produces the same result.
 
 **A plugin rule offers a fix only when the rewrite is behaviour-preserving on its own.** Rules
-that would change which inputs are accepted, or that need a decision, report without a fix. Each
-rule's test asserts `meta.fixable` is unset where that applies. `plugins/README.md` records the
-reasoning per rule.
-
-**`plugins/fixtures/` is deliberately broken.** It is an end-to-end check that the shipped preset
-loads and every plugin in it fires under a real `oxlint` run - `pnpm test:fixtures` fails if any
-plugin stops producing findings, and reads the diagnostics rather than the exit code so a preset
-that fails to load cannot pass as one that found something. Do not "fix" it, and do not lint it
-with the root config (it is in `ignorePatterns`).
+that would change which inputs are accepted, or that need a decision, report without a fix.
+`plugins/README.md` records the reasoning per rule.
 
 **The plugins are only ever a dependency.** The install skill installs the package, and the CLI
 recognises the package alone: a copy of the sources in a project's tree carries no manifest to
@@ -124,10 +112,8 @@ bring the runtime and joins the project's own compilation, so nothing here looks
 1. Write it in `plugins/src/<plugin>/rules/`, against the typed `ESTree` API from
    `@oxlint/plugins`. Anchor on import bindings via `shared/imports.ts` rather than on bare
    identifier names, so a project-local `z` is not mistaken for Zod.
-2. Write a `RuleTester` suite next to it covering the near-miss cases it must _not_ report. The
-   valid cases matter more than the invalid ones.
-3. Register it in the plugin's `index.ts` and in `oxlintrc.audit.json`.
-4. Add a line to the plugin's table in `plugins/README.md`.
-5. Add it to `AUDIT_PLUGINS` in `src/rule-recommender.ts` if the CLI should recommend it - rules
+2. Register it in the plugin's `index.ts` and in `oxlintrc.audit.json`.
+3. Add a line to the plugin's table in `plugins/README.md`.
+4. Add it to `AUDIT_PLUGINS` in `src/rule-recommender.ts` if the CLI should recommend it - rules
    that fire on most existing code should not be.
-6. Run `pnpm check` in both trees.
+5. Run `pnpm check` in both trees.

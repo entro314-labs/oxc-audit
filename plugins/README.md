@@ -232,9 +232,5 @@ report without a fix on purpose:
 
 ```bash
 pnpm install --ignore-workspace
-pnpm check      # lint + typecheck + unit tests + fixture integration run
+pnpm check      # lint + typecheck + build
 ```
-
-Every rule has a `RuleTester` suite next to it covering the fix output and the near-miss cases
-it must not report. `fixtures/` is a small tree of deliberately broken files used as an
-end-to-end check that the plugins load and fire under a real `oxlint` run.

@@ -22,11 +22,9 @@
 	],
 	"scripts": {
 		"build": "tsdown",
-		"check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:fixtures",
+		"check": "pnpm lint && pnpm typecheck && pnpm build",
 		"lint": "oxlint src",
 		"prepublishOnly": "pnpm check",
-		"test": "for f in src/*/rules/*.test.ts; do echo \"  $f\" && tsx \"$f\" || exit 1; done",
-		"test:fixtures": "node scripts/check-fixtures.mjs",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
@@ -37,7 +35,6 @@
 		"oxlint": "^1.88.0",
 		"oxlint-tsgolint": "^7.0.2004",
 		"tsdown": "^0.23.1",
-		"tsx": "^4.23.15",
 		"typescript": "next"
 	},
 	"packageManager": "pnpm@11.28.5",

@@ -290,16 +290,3 @@ export function recommendFormatterConfig(
 
   return settings
 }
-
-/** Every oxfmt key this tool can write, for the inventory conformance check. */
-export function getRecommendableFormatterKeys(): string[] {
-  return [
-    ...PRETTIER_KEYS,
-    'astro',
-    'ignorePatterns',
-    'sortImports',
-    'sortPackageJson',
-    'sortTailwindcss',
-    'svelte',
-  ]
-}

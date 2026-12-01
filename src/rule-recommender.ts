@@ -168,7 +168,7 @@ function meetsLevel(level: AuditLevel, minimum: AuditLevel): boolean {
  *
  * A category enables every rule in it, type-aware ones included once `typeAware` is on, so
  * a rule is listed at the level where its category starts it rather than where it would
- * ideally sit; the conformance tests hold every row to that. With Oxlint's current
+ * ideally sit. With Oxlint's current
  * categories that leaves `paranoid` adding nothing to `strict`: the policies it once held,
  * like `strict-boolean-expressions`, arrive with `pedantic`.
  */
@@ -188,7 +188,7 @@ const LEVEL_CATEGORIES: Array<{
  * Individual rules that are off by default but catch mistakes with real consequences.
  *
  * Kept deliberately short. Each entry names a concrete failure it prevents, and every
- * rule here is verified against the tracked Oxlint inventory by the conformance test.
+ * rule here must exist in the tracked Oxlint inventory.
  */
 const TARGETED_RULES: Array<{
   rule: string
@@ -686,8 +686,7 @@ const TARGETED_RULES: Array<{
  * carries none - it is the level for a project that wants the config to run fast and say
  * little.
  *
- * Every rule here is checked against docs/tsgolint-rules.tsv, including its `implemented`
- * status, by the inventory conformance test.
+ * Every rule here must be listed as implemented in docs/tsgolint-rules.tsv.
  */
 const TYPE_AWARE_RULES: Array<{
   rule: string
@@ -1536,7 +1535,7 @@ export function getTypeAwareRuleNames(): string[] {
   return TYPE_AWARE_RULES.map(({ rule }) => rule)
 }
 
-/** Every Oxlint rule name this recommender can emit, for inventory conformance checks. */
+/** Every Oxlint rule name this recommender can emit. */
 export function getRecommendableRuleNames(): string[] {
   return [
     ...TARGETED_RULES.map(({ rule }) => rule),
@@ -1549,18 +1548,4 @@ export function getRecommendableRuleNames(): string[] {
 /** Every plugin this recommender can enable. */
 export function getRecommendablePlugins(): OxlintBuiltinPlugin[] {
   return PLUGIN_RULES.map(({ plugin }) => plugin)
-}
-
-/**
- * Every js-plugin rule this recommender can emit, with its owning plugin.
- *
- * Deliberately separate from {@link getRecommendableRuleNames}: these rules come from
- * `@entro314labs/oxlint-audit-plugins`, not from Oxlint, so they are absent from the built-in inventory
- * and are checked against the plugin package instead.
- */
-export function getAuditPluginRules(): Array<{ plugin: string; rules: string[] }> {
-  return AUDIT_PLUGINS.map(({ plugin, rules }) => ({
-    plugin,
-    rules: rules.map(({ rule }) => rule),
-  }))
 }

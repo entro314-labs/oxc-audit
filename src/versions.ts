@@ -2,8 +2,8 @@
  * The Oxc tool versions the rule inventories and every recommendation are built against.
  *
  * Oxlint refuses to load a config naming a rule it does not have ("Rule ... not found"), so
- * a project on an older release can fail to lint at all with what this tool writes. Kept
- * equal to this package's own devDependencies by `versions.test.ts`.
+ * a project on an older release can fail to lint at all with what this tool writes. Keep it
+ * equal to this package's own devDependencies.
  */
 export const OXC_TOOL_VERSIONS: Readonly<Record<string, string>> = {
   oxlint: '1.88.0',

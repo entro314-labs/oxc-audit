@@ -9,9 +9,7 @@
  *   - node_modules/oxlint-tsgolint/README.md         -> docs/tsgolint-rules.tsv
  *   - the two above, joined                          -> docs/oxlint-vs-tsgolint.tsv
  *
- * `src/rule-inventory.test.ts` checks the recommender against these files, which catches a
- * rule renamed out from under it. It cannot see a rule Oxlint added or one it removed that
- * nothing references, so `--check` in `pnpm check` is what keeps the files from drifting.
+ * `--check` in `pnpm check` is what keeps the files from drifting.
  *
  * Usage:
  *   node scripts/sync-rule-inventories.ts            rewrite the inventories

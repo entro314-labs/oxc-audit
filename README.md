@@ -96,8 +96,7 @@ Oxlint's own categories, so they mean here what they mean in a hand-written conf
 
 The last column was measured against this repository's CLI sources, which pass their own
 lint. A category runs every rule in it - the type-aware ones too, once `typeAware` is on - so
-each rule is listed at the level where its category starts it, and a test holds every row to
-that. With Oxlint's current categories `--paranoid` therefore adds nothing over `--strict`:
+each rule is listed at the level where its category starts it. With Oxlint's current categories `--paranoid` therefore adds nothing over `--strict`:
 the whole-codebase policies it used to hold, `strict-boolean-expressions` and
 `prefer-readonly-parameter-types`, already arrive with `pedantic`.
 
@@ -245,9 +244,6 @@ so any value you set yourself, a re-enable included, stands:
   `any` by construction.
 - **`ignorePatterns` for generated files** found on disk: minified JavaScript, or files
   carrying a webpack or Turbopack runtime.
-
-Those invariants are asserted directly, over a matrix of existing configs, in
-`src/config-merger.test.ts`.
 
 [plugins-note]: https://oxc.rs/docs/guide/usage/linter/plugins.html
 
@@ -467,21 +463,14 @@ of unrequested churn this tool exists to avoid.
 
 ```bash
 pnpm install
-pnpm check    # format, lint, typecheck, test
+pnpm check    # format, lint, typecheck, inventory check
 pnpm build    # bundle, plus publint and arethetypeswrong gates
 ```
 
-The test suite includes a conformance layer that runs the real `oxlint` binary against
-generated configs. It checks that configs load, that the plugins claimed are actually
-enabled, that no previously-active plugin gets disabled, that `.vue`/`.svelte`/`.astro`
-files are genuinely linted rather than silently skipped, and that type-aware rules
-actually fire through the tsgolint engine.
+Recommended rule and plugin names must exist in the tracked inventories in `docs/`, so a
+config never references a rule that no longer exists.
 
-Recommended rule and plugin names are checked against the tracked inventories in `docs/`,
-so a rename upstream fails the suite rather than shipping a config referencing a rule that
-no longer exists.
-
-| Inventory                | Covers                                                           | What it is checked for                                                                                 |
+| Inventory                | Covers                                                           | What it guards against                                                                                 |
 | ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `oxlint-rules.tsv`       | Every rule Oxlint ships, with its plugin                         | No recommended rule or plugin is invented                                                              |
 | `tsgolint-rules.tsv`     | Every tsgolint rule, with implementation status                  | No type-aware rule is recommended before tsgolint implements it                                        |

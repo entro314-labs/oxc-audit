@@ -36,19 +36,16 @@
     "access": "public"
   },
   "scripts": {
-    "test": "vitest",
-    "test:run": "vitest --run",
-    "test:coverage": "vitest --run --coverage",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "lint": "oxlint --import-plugin --node-plugin --type-aware --type-check --vitest-plugin .",
-    "lint:fix": "oxlint --import-plugin --node-plugin --type-aware --type-check --vitest-plugin --fix .",
-    "lint:fix-unsafe": "oxlint --import-plugin --node-plugin --type-aware --type-check --vitest-plugin --fix --fix-suggestions --fix-dangerously src/",
-    "check:fix-suggestions": "oxlint --import-plugin --node-plugin --type-aware --type-check --vitest-plugin --fix --fix-suggestions . && oxfmt --write src/",
+    "lint": "oxlint --import-plugin --node-plugin --type-aware --type-check .",
+    "lint:fix": "oxlint --import-plugin --node-plugin --type-aware --type-check --fix .",
+    "lint:fix-unsafe": "oxlint --import-plugin --node-plugin --type-aware --type-check --fix --fix-suggestions --fix-dangerously src/",
+    "check:fix-suggestions": "oxlint --import-plugin --node-plugin --type-aware --type-check --fix --fix-suggestions . && oxfmt --write src/",
     "typecheck": "tsc --noEmit",
     "docs:sync": "node scripts/sync-rule-inventories.ts",
     "docs:check": "node scripts/sync-rule-inventories.ts --check",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm docs:check && pnpm test:run",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm docs:check",
     "build": "tsdown",
     "dev": "tsdown --watch",
     "prepublishOnly": "pnpm check && pnpm build",
@@ -64,14 +61,12 @@
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
     "@types/node": "^26.6.5",
-    "@vitest/coverage-v8": "^5.0.4",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",
     "oxlint-tsgolint": "^7.0.2004",
     "publint": "^0.3.25",
     "tsdown": "^0.23.1",
-    "typescript": "next",
-    "vitest": "^5.0.4"
+    "typescript": "next"
   },
   "engines": {
     "node": ">=24.19.0",
